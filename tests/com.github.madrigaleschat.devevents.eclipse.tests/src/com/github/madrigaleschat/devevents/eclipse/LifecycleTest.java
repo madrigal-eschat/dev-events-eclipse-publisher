@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executors;
 import org.eclipse.core.resources.IProject;
+import org.eclipse.core.resources.IProjectDescription;
 import org.eclipse.core.resources.IWorkspace;
 import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.preferences.IEclipsePreferences;
@@ -128,6 +129,14 @@ class LifecycleTest {
             code -> {});
     List<Runnable> none = new ArrayList<>();
     List<Runnable> both = new ArrayList<>();
+    // A fresh CI workspace has no projects, so create one: the Git integration primes each.
+    IWorkspace workspace = ResourcesPlugin.getWorkspace();
+    IProject project = workspace.getRoot().getProject("devevents-optional-test-project");
+    IProjectDescription description = workspace.newProjectDescription(project.getName());
+    description.setLocation(
+        org.eclipse.core.runtime.Path.fromOSString(dir.resolve("project").toString()));
+    project.create(description, null);
+    project.open(null);
     try {
       OptionalIntegrations.register(
           events, ResourcesPlugin.getWorkspace(), none, code -> {}, id -> false);
@@ -137,6 +146,7 @@ class LifecycleTest {
       assertEquals(2, both.size());
     } finally {
       both.forEach(Runnable::run);
+      project.delete(true, true, null);
       events.stop();
       preferences.removeNode();
     }
