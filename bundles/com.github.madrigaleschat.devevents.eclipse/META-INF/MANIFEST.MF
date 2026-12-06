@@ -3,7 +3,7 @@ Bundle-ManifestVersion: 2
 Bundle-Name: dev-events Publisher
 Bundle-Vendor: madrigal-eschat
 Bundle-SymbolicName: com.github.madrigaleschat.devevents.eclipse;singleton:=true
-Bundle-Version: 0.1.0.qualifier
+Bundle-Version: 1.0.0.qualifier
 Bundle-Activator: com.github.madrigaleschat.devevents.eclipse.Activator
 Bundle-ActivationPolicy: lazy
 Bundle-RequiredExecutionEnvironment: JavaSE-21

@@ -2,7 +2,7 @@
 <feature
       id="com.github.madrigaleschat.devevents.eclipse.feature"
       label="dev-events Publisher"
-      version="0.1.0.qualifier"
+      version="1.0.0.qualifier"
       provider-name="madrigal-eschat">
 
    <description url="https://github.com/madrigal-eschat/dev-events-eclipse-publisher">

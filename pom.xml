@@ -6,7 +6,7 @@
 
   <groupId>com.github.madrigaleschat.devevents</groupId>
   <artifactId>eclipse-publisher-parent</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>1.0.0-SNAPSHOT</version>
   <packaging>pom</packaging>
   <name>dev-events Eclipse publisher</name>
 
@@ -46,7 +46,7 @@
             <artifact>
               <groupId>com.github.madrigaleschat.devevents</groupId>
               <artifactId>target-platform</artifactId>
-              <version>0.1.0-SNAPSHOT</version>
+              <version>1.0.0-SNAPSHOT</version>
             </artifact>
           </target>
           <environments>
