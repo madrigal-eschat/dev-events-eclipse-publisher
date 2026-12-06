@@ -16,9 +16,22 @@
     <!-- Headless by default. CI sets ui.tests=true and runs under xvfb. -->
     <ui.tests>false</ui.tests>
     <test.excludedGroups>ui</test.excludedGroups>
+    <platform.testArgLine></platform.testArgLine>
   </properties>
 
   <profiles>
+    <profile>
+      <id>macos</id>
+      <activation>
+        <os>
+          <family>mac</family>
+        </os>
+      </activation>
+      <properties>
+        <!-- SWT on macOS must own the main thread. -->
+        <platform.testArgLine>-XstartOnFirstThread</platform.testArgLine>
+      </properties>
+    </profile>
     <profile>
       <id>ui-tests</id>
       <activation>
@@ -57,13 +70,12 @@
         <groupId>org.eclipse.tycho</groupId>
         <artifactId>tycho-surefire-plugin</artifactId>
         <configuration>
+          <argLine>${tycho.testArgLine} ${platform.testArgLine}</argLine>
           <useUIHarness>${ui.tests}</useUIHarness>
           <useUIThread>false</useUIThread>
           <excludedGroups>${test.excludedGroups}</excludedGroups>
           <trimStackTrace>false</trimStackTrace>
-          <systemProperties>
-            <mqtt.integration.url>${mqtt.integration.url}</mqtt.integration.url>
-          </systemProperties>
+          <!-- The forked test runtime inherits MQTT_INTEGRATION_URL from the environment. -->
         </configuration>
       </plugin>
     </plugins>

@@ -3,8 +3,7 @@
       id="com.github.madrigaleschat.devevents.eclipse.feature"
       label="dev-events Publisher"
       version="0.1.0.qualifier"
-      provider-name="madrigal-eschat"
-      license-feature="">
+      provider-name="madrigal-eschat">
 
    <description url="https://github.com/madrigal-eschat/dev-events-eclipse-publisher">
       Publishes Eclipse IDE activity (builds, launches, tests, saves, editor focus,

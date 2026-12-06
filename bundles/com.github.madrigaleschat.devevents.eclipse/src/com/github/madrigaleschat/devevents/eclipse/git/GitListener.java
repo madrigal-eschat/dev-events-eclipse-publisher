@@ -29,13 +29,25 @@ import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
  */
 public final class GitListener implements RefsChangedListener {
 
+  /** Reads a repository snapshot. */
+  @FunctionalInterface
+  interface SnapshotReader {
+    RepoSnapshot read(Repository repository) throws IOException;
+  }
+
   private final EventPublisher publisher;
+  private final SnapshotReader reader;
   private final GitTracker tracker = new GitTracker();
   private ListenerHandle handle;
 
   /** Creates the listener. */
   public GitListener(EventPublisher publisher) {
+    this(publisher, GitListener::snapshot);
+  }
+
+  GitListener(EventPublisher publisher, SnapshotReader reader) {
     this.publisher = publisher;
+    this.reader = reader;
   }
 
   /** Registers with JGit's global listener list. */
@@ -61,7 +73,7 @@ public final class GitListener implements RefsChangedListener {
       return;
     }
     try (Repository repository = builder.setMustExist(true).build()) {
-      tracker.observe(keyOf(repository), snapshot(repository));
+      tracker.observe(keyOf(repository), reader.read(repository));
     } catch (IOException | RuntimeException e) {
       // Not a usable repository; changes will be baselined on first notification.
     }
@@ -72,7 +84,7 @@ public final class GitListener implements RefsChangedListener {
     Repository repository = event.getRepository();
     RepoSnapshot snapshot;
     try {
-      snapshot = snapshot(repository);
+      snapshot = reader.read(repository);
     } catch (IOException | RuntimeException e) {
       return;
     }

@@ -117,11 +117,7 @@ public final class Activator extends Plugin {
   /** Unregisters every listener and disconnects. */
   public synchronized void stopPublisher() {
     for (int i = unregister.size() - 1; i >= 0; i--) {
-      try {
-        unregister.get(i).run();
-      } catch (RuntimeException e) {
-        diagnostic("unregister_failed: " + e.getClass().getSimpleName());
-      }
+      unregister.get(i).run();
     }
     unregister.clear();
     devEvents = null;
@@ -138,7 +134,8 @@ public final class Activator extends Plugin {
     return open;
   }
 
-  private synchronized void diagnostic(String code) {
+  /** Logs a diagnostic code once per change, so retries do not flood the error log. */
+  synchronized void diagnostic(String code) {
     if (code.equals(lastDiagnostic)) {
       return;
     }
@@ -148,9 +145,19 @@ public final class Activator extends Plugin {
     log.log(new Status(severity, PLUGIN_ID, "dev-events: " + code));
   }
 
+  /** Looks up the local host. */
+  @FunctionalInterface
+  interface HostLookup {
+    InetAddress get() throws UnknownHostException;
+  }
+
   private static String hostname() {
+    return hostname(InetAddress::getLocalHost);
+  }
+
+  static String hostname(HostLookup lookup) {
     try {
-      return InetAddress.getLocalHost().getHostName();
+      return lookup.get().getHostName();
     } catch (UnknownHostException e) {
       return "";
     }

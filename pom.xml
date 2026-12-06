@@ -27,9 +27,6 @@
     <spotless.version>3.12.0</spotless.version>
     <checkstyle.plugin.version>3.6.0</checkstyle.plugin.version>
     <checkstyle.version>14.5.0</checkstyle.version>
-    <!-- Set by scripts/integration-test.sh or CI to run the MQTT integration test. -->
-    <mqtt.integration.url></mqtt.integration.url>
-    <tycho.testArgLine></tycho.testArgLine>
   </properties>
 
   <build>

@@ -65,8 +65,7 @@ public final class PahoTransport implements EventPublisher.Transport {
     attempt(next, options, current);
   }
 
-  private synchronized void attempt(
-      MqttAsyncClient target, MqttConnectOptions options, long expected) {
+  synchronized void attempt(MqttAsyncClient target, MqttConnectOptions options, long expected) {
     if (expected != generation) {
       return;
     }
@@ -113,6 +112,11 @@ public final class PahoTransport implements EventPublisher.Transport {
       };
     }
     return "connect_failed";
+  }
+
+  /** The current connection generation; attempts from older generations are ignored. */
+  synchronized long generation() {
+    return generation;
   }
 
   @Override

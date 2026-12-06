@@ -37,9 +37,12 @@ public record Settings(
 
   private static final Set<String> SCHEMES = Set.of("tcp", "ssl", "ws", "wss");
 
-  /** Copies the mode map so the record is immutable. */
+  /** Copies the mode map so the record is immutable, filling missing events with OFF. */
   public Settings {
     EnumMap<EventType, EventMode> copy = new EnumMap<>(EventType.class);
+    for (EventType type : EventType.values()) {
+      copy.put(type, EventMode.OFF);
+    }
     copy.putAll(eventModes);
     eventModes = Collections.unmodifiableMap(copy);
   }
