@@ -37,7 +37,7 @@ The Maven wrapper (`mvnw`) pins Maven so CI and contributors need only a JDK.
 | Path | Packaging | Purpose |
 |---|---|---|
 | `pom.xml` | `pom` | Parent: Tycho, target platform, JaCoCo, Spotless, Checkstyle |
-| `releng/target-platform/` | `eclipse-target-definition` | Eclipse 2026-12 release, Paho and JUnit from Maven Central |
+| `releng/target-platform/` | `eclipse-target-definition` | Eclipse 2026-09 release, Paho and JUnit from Maven Central |
 | `bundles/com.github.madrigaleschat.devevents.eclipse/` | `eclipse-plugin` | The plug-in |
 | `tests/com.github.madrigaleschat.devevents.eclipse.tests/` | `eclipse-test-plugin` | JUnit 5 unit tests and the headless integration test (fragment of the plug-in) |
 | `features/com.github.madrigaleschat.devevents.eclipse.feature/` | `eclipse-feature` | Installable feature |
@@ -138,10 +138,11 @@ optional editor autosave do not run the save commands and are not reported.
 - Headless integration test: when `MQTT_INTEGRATION_URL` is set, the real
   publisher sends an event through Paho to a throwaway loopback Mosquitto, and
   a subscriber checks the envelope. `scripts/integration-test.sh` starts the
-  broker with Docker Compose. CI runs it with a Mosquitto service container.
-- UI adapters (part listener, display filters, save command listener,
-  preference page) keep their logic in `core` and are tested there; the SWT
-  registration code is covered by a UI-harness test that runs under xvfb.
+  broker with Docker Compose. CI starts the same Compose service before the
+  build and sets the variable.
+- UI adapters are driven with interface fakes headlessly. The workbench
+  wiring, `Startup` and the preference page are covered by tests tagged `ui`,
+  which run in the UI harness (`-Dui.tests=true`, under xvfb on CI).
 - JaCoCo aggregates coverage; CI runs `diff-cover` at 100% on changed lines
   against the base branch, like the Orca publisher.
 
@@ -168,3 +169,23 @@ it on the Eclipse Marketplace are documented in the README and not automated.
 5. Where should the p2 update site be hosted (GitHub Pages, release assets)?
 6. Should the plug-in be signed (Eclipse warns about unsigned content on
    install)? That needs a code-signing certificate.
+7. The target platform is Eclipse 2026-09, because 2026-12 needs Java 25 to
+   resolve and its EGit build was still a release candidate on 2026-12-06.
+   Move CI to Java 25 and the target to 2026-12 once it ships?
+8. Git changes are seen only when JGit fires refs-changed (EGit refreshes).
+   Repositories not open as workspace projects at start-up are baselined at
+   their first change, which is therefore not reported. Acceptable, or should
+   EGit's `RepositoryCache` (an EGit API dependency) be used to prime them?
+
+## Decisions made during implementation
+
+- License: Apache 2.0, as in the sibling publishers.
+- JSON is written by a small allowlisting writer (`core/Json`) instead of
+  adding Gson, so payload types stay limited to strings, integers, booleans
+  and objects.
+- Paho only reconnects automatically after a first successful connection, so
+  `PahoTransport` retries a failed first connection every 30 seconds.
+- Diagnostics go to the Eclipse error log once per change of code, so broker
+  retries do not flood it.
+- No new event types are proposed. `devevents.vcs.pullrequest.*` and
+  `devevents.agent.*` have no Eclipse signal and are not emitted.
