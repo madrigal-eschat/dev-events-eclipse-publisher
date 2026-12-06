@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<site>
+   <feature id="com.github.madrigaleschat.devevents.eclipse.feature">
+      <category name="dev-events"/>
+   </feature>
+   <category-def name="dev-events" label="dev-events">
+      <description>
+         Publishers for the dev-events MQTT protocol.
+      </description>
+   </category-def>
+</site>

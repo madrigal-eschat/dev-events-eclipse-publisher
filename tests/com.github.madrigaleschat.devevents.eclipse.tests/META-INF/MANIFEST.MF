@@ -1,0 +1,14 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: dev-events Publisher Tests
+Bundle-Vendor: madrigal-eschat
+Bundle-SymbolicName: com.github.madrigaleschat.devevents.eclipse.tests
+Bundle-Version: 0.1.0.qualifier
+Fragment-Host: com.github.madrigaleschat.devevents.eclipse
+Bundle-RequiredExecutionEnvironment: JavaSE-21
+Automatic-Module-Name: com.github.madrigaleschat.devevents.eclipse.tests
+Require-Bundle: org.eclipse.jdt.junit.core,
+ org.eclipse.jgit
+Import-Package: org.junit.jupiter.api;version="[5.14.0,6.0.0)",
+ org.junit.jupiter.api.function;version="[5.14.0,6.0.0)",
+ org.junit.jupiter.api.io;version="[5.14.0,6.0.0)"
