@@ -15,7 +15,7 @@ jobs:
       MQTT_TEST_PORT: "18884"
       MQTT_INTEGRATION_URL: tcp://127.0.0.1:18884
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -102,7 +102,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.semantic-release.outputs.tag }}
 
