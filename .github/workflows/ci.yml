@@ -1,0 +1,122 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  tycho:
+    name: Tycho build, lint, tests and coverage
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      MQTT_TEST_PORT: "18884"
+      MQTT_INTEGRATION_URL: tcp://127.0.0.1:18884
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Start throwaway Mosquitto
+        run: docker compose up --detach --wait
+
+      # Spotless and Checkstyle run in the validate phase. The UI-harness tests
+      # need a display, so the build runs under xvfb.
+      - name: Lint, compile, test and package
+        run: xvfb-run --auto-servernum ./mvnw -B -ntp verify -Dui.tests=true
+
+      - name: Install diff-cover
+        if: github.event_name == 'pull_request'
+        run: pip install diff-cover
+
+      - name: Check diff coverage
+        if: github.event_name == 'pull_request'
+        run: >
+          diff-cover releng/coverage/target/site/jacoco-aggregate/jacoco.xml
+          --src-roots bundles/com.github.madrigaleschat.devevents.eclipse/src
+          --compare-branch=origin/${{ github.base_ref }}
+          --fail-under=100
+          --diff-range-notation=...
+
+      - name: Upload p2 update site
+        uses: actions/upload-artifact@v4
+        with:
+          name: p2-update-site
+          path: releng/com.github.madrigaleschat.devevents.eclipse.site/target/*.zip
+
+      - name: Stop Mosquitto
+        if: always()
+        run: docker compose down --volumes --remove-orphans
+
+  gitleaks:
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: madrigal-eschat/ci-workflows/.github/workflows/_gitleaks.yml@901ba5472928a008524b102bfbdd2fb98637aef2 # v1.2.0
+
+  commitlint:
+    permissions:
+      contents: read
+    uses: madrigal-eschat/ci-workflows/.github/workflows/_commitlint.yml@901ba5472928a008524b102bfbdd2fb98637aef2 # v1.2.0
+    with:
+      from-sha: ${{ github.event.pull_request.base.sha || github.event.before }}
+      to-sha: ${{ github.event.pull_request.head.sha || github.sha }}
+
+  markdown-lint:
+    permissions:
+      contents: read
+    uses: madrigal-eschat/ci-workflows/.github/workflows/_markdown-lint.yml@901ba5472928a008524b102bfbdd2fb98637aef2 # v1.2.0
+    with:
+      files: README.md CLAUDE.md
+
+  prose-lint:
+    permissions:
+      contents: read
+    uses: madrigal-eschat/ci-workflows/.github/workflows/_prose-lint.yml@901ba5472928a008524b102bfbdd2fb98637aef2 # v1.2.0
+    with:
+      files: README.md
+
+  semantic-release:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    needs: [tycho, gitleaks, commitlint, markdown-lint, prose-lint]
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    uses: madrigal-eschat/ci-workflows/.github/workflows/_semrel.yml@901ba5472928a008524b102bfbdd2fb98637aef2 # v1.2.0
+    secrets:
+      GH_TOKEN: ${{ secrets.GH_TOKEN }}
+
+  attach-update-site:
+    if: needs.semantic-release.outputs.released == 'true'
+    needs: semantic-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.semantic-release.outputs.tag }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Build p2 update site
+        run: ./mvnw -B -ntp verify -DskipTests
+
+      - name: Attach update site zip to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.semantic-release.outputs.tag }}
+        run: gh release upload "$TAG" releng/com.github.madrigaleschat.devevents.eclipse.site/target/*.zip --clobber
