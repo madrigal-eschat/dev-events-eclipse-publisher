@@ -27,6 +27,8 @@ import org.eclipse.ui.IEditorPart;
 import org.eclipse.ui.IEditorReference;
 import org.eclipse.ui.IURIEditorInput;
 import org.eclipse.ui.IViewReference;
+import org.eclipse.ui.IWorkbenchPage;
+import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PartInitException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -152,6 +154,49 @@ class HeadlessUiAdaptersTest {
     listener.postExecuteSuccess(SaveListener.SAVE_ALL, null);
 
     assertEquals(List.of("{\"file_path\":\"A.java\"}"), recording.data(EventType.FILE_SAVED));
+  }
+
+  @Test
+  void dirtyEditorsDependOnTheCommand() {
+    IEditorPart dirtyEditor = Fakes.of(IEditorPart.class, Map.of("isDirty", true));
+    IEditorPart cleanEditor = Fakes.of(IEditorPart.class, Map.of());
+    IEditorReference dirtyRef = Fakes.of(IEditorReference.class, Map.of("getEditor", dirtyEditor));
+    IEditorReference cleanRef = Fakes.of(IEditorReference.class, Map.of("getEditor", cleanEditor));
+    IEditorReference unrestored = Fakes.of(IEditorReference.class, Map.of());
+    IWorkbenchPage page =
+        Fakes.of(
+            IWorkbenchPage.class,
+            Map.of(
+                "getActiveEditor",
+                dirtyEditor,
+                "getEditorReferences",
+                new IEditorReference[] {dirtyRef, cleanRef, unrestored}));
+    IWorkbenchWindow window =
+        Fakes.of(
+            IWorkbenchWindow.class,
+            Map.of("getActivePage", page, "getPages", new IWorkbenchPage[] {page}));
+    IWorkbenchWindow[] windows = {window};
+
+    assertEquals(
+        List.of(dirtyEditor), UiRegistration.dirtyEditors(SaveListener.SAVE, window, windows));
+    assertEquals(
+        List.of(dirtyEditor), UiRegistration.dirtyEditors(SaveListener.SAVE_ALL, window, windows));
+    assertEquals(List.of(), UiRegistration.dirtyEditors(SaveListener.SAVE, null, windows));
+    IWorkbenchPage idle = Fakes.of(IWorkbenchPage.class, Map.of("getActiveEditor", cleanEditor));
+    IWorkbenchWindow idleWindow = Fakes.of(IWorkbenchWindow.class, Map.of("getActivePage", idle));
+    assertEquals(List.of(), UiRegistration.dirtyEditors(SaveListener.SAVE, idleWindow, windows));
+    IWorkbenchWindow noPage = Fakes.of(IWorkbenchWindow.class, Map.of());
+    assertEquals(List.of(), UiRegistration.dirtyEditors(SaveListener.SAVE, noPage, windows));
+  }
+
+  @Test
+  void windowFocusCallbacksAreNoOps() {
+    EditorTracker tracker = new EditorTracker(recording.publisher(), HOME);
+
+    tracker.windowActivated(null);
+    tracker.windowDeactivated(null);
+
+    assertEquals(List.of(), recording.messages());
   }
 
   @Test

@@ -10,12 +10,16 @@ import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.IEditorPart;
 import org.eclipse.ui.IEditorReference;
 import org.eclipse.ui.IWorkbench;
+import org.eclipse.ui.IWorkbenchListener;
 import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.commands.ICommandService;
 
-/** Registers the UI listeners on the workbench and display. Must run on the UI thread. */
-public final class UiRegistration {
+/**
+ * Registers the UI listeners on the workbench and display, and removes them before the workbench
+ * shuts down. Must run on the UI thread.
+ */
+public final class UiRegistration implements IWorkbenchListener {
 
   private static final int[] FILTERED = {SWT.KeyDown, SWT.Activate, SWT.Deactivate};
 
@@ -47,13 +51,12 @@ public final class UiRegistration {
     for (int type : FILTERED) {
       display.addFilter(type, filter);
     }
+    workbench.addWorkbenchListener(this);
   }
 
   /** Detaches every listener. */
   public void unregister() {
-    if (display.isDisposed()) {
-      return;
-    }
+    workbench.removeWorkbenchListener(this);
     for (int type : FILTERED) {
       display.removeFilter(type, filter);
     }
@@ -61,14 +64,34 @@ public final class UiRegistration {
     editors.unregister(workbench);
   }
 
+  @Override
+  public boolean preShutdown(IWorkbench closing, boolean forced) {
+    unregister();
+    return true;
+  }
+
+  @Override
+  public void postShutdown(IWorkbench closing) {
+    // Listeners were removed in preShutdown.
+  }
+
+  /** The dirty editors a save command would save in this workbench now. */
+  List<IEditorPart> dirtyEditors(String commandId) {
+    return dirtyEditors(
+        commandId, workbench.getActiveWorkbenchWindow(), workbench.getWorkbenchWindows());
+  }
+
   private ICommandService commandService() {
     return workbench.getService(ICommandService.class);
   }
 
-  /** The dirty editors a save command would save. */
-  List<IEditorPart> dirtyEditors(String commandId) {
+  /**
+   * The dirty editors a save command would save: the active editor for Save, every dirty editor for
+   * Save All.
+   */
+  static List<IEditorPart> dirtyEditors(
+      String commandId, IWorkbenchWindow active, IWorkbenchWindow[] windows) {
     List<IEditorPart> dirty = new ArrayList<>();
-    IWorkbenchWindow active = workbench.getActiveWorkbenchWindow();
     if (SaveListener.SAVE.equals(commandId)) {
       IWorkbenchPage page = active == null ? null : active.getActivePage();
       IEditorPart editor = page == null ? null : page.getActiveEditor();
@@ -77,7 +100,7 @@ public final class UiRegistration {
       }
       return dirty;
     }
-    for (IWorkbenchWindow window : workbench.getWorkbenchWindows()) {
+    for (IWorkbenchWindow window : windows) {
       for (IWorkbenchPage page : window.getPages()) {
         for (IEditorReference reference : page.getEditorReferences()) {
           IEditorPart editor = reference.getEditor(false);

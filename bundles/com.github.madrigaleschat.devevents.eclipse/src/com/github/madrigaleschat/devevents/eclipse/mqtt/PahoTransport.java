@@ -150,12 +150,27 @@ public final class PahoTransport implements EventPublisher.Transport {
     if (client != null) {
       MqttAsyncClient old = client;
       client = null;
-      try {
-        old.disconnectForcibly(0, 1000, false);
-        old.close(true);
-      } catch (MqttException e) {
-        diagnostics.accept("disconnect_failed");
-      }
+      quietly(() -> shutDown(old), diagnostics, "disconnect_failed");
+    }
+  }
+
+  private static void shutDown(MqttAsyncClient old) throws MqttException {
+    old.disconnectForcibly(0, 1000, false);
+    old.close(true);
+  }
+
+  /** A Paho call that may throw. */
+  @FunctionalInterface
+  interface MqttAction {
+    void run() throws MqttException;
+  }
+
+  /** Runs an action, reporting a diagnostic code instead of throwing. */
+  static void quietly(MqttAction action, Consumer<String> diagnostics, String code) {
+    try {
+      action.run();
+    } catch (MqttException e) {
+      diagnostics.accept(code);
     }
   }
 }

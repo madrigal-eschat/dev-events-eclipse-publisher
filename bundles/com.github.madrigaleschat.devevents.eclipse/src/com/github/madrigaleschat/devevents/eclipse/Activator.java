@@ -151,7 +151,7 @@ public final class Activator extends Plugin {
     InetAddress get() throws UnknownHostException;
   }
 
-  private static String hostname() {
+  static String hostname() {
     return hostname(InetAddress::getLocalHost);
   }
 

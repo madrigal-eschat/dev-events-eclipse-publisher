@@ -98,6 +98,7 @@ class LifecycleTest {
           throw new java.net.UnknownHostException("offline");
         }));
     assertEquals("localhost", Activator.hostname(java.net.InetAddress::getLoopbackAddress));
+    assertNotNull(Activator.hostname());
   }
 
   @Test

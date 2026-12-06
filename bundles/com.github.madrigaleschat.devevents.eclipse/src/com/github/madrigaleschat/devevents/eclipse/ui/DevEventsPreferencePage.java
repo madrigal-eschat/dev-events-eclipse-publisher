@@ -82,14 +82,7 @@ public final class DevEventsPreferencePage extends PreferencePage
     passwordState = new Label(passwordRow, SWT.NONE);
     Button clear = new Button(passwordRow, SWT.PUSH);
     clear.setText("Clear password");
-    clear.addListener(
-        SWT.Selection,
-        e -> {
-          clearPassword = true;
-          password.setText("");
-          passwordState.setText("Password will be cleared");
-          passwordRow.layout();
-        });
+    clear.addListener(SWT.Selection, e -> requestPasswordClear());
     topicPrefix = text(broker, "Topic prefix:", SWT.NONE);
 
     Group privacy = group(root, "Privacy");
@@ -126,6 +119,19 @@ public final class DevEventsPreferencePage extends PreferencePage
     homeSubnet.addListener(SWT.Modify, e -> validate());
     load(devEvents.settings());
     return root;
+  }
+
+  /** Marks the stored password for removal when the page is applied. */
+  void requestPasswordClear() {
+    clearPassword = true;
+    password.setText("");
+    passwordState.setText("Password will be cleared");
+    passwordState.getParent().layout();
+  }
+
+  /** Enters a new password, as the user would by typing it. */
+  void enterPassword(String value) {
+    password.setText(value);
   }
 
   /** Fills the controls from settings. */

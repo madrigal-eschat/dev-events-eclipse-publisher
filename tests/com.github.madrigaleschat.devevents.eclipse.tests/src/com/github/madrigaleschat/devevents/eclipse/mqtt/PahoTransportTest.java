@@ -86,6 +86,18 @@ class PahoTransportTest {
   }
 
   @Test
+  void quietlyReportsFailures() {
+    PahoTransport.quietly(
+        () -> {
+          throw new MqttException(MqttException.REASON_CODE_CLIENT_EXCEPTION);
+        },
+        diagnostics::add,
+        "disconnect_failed");
+
+    assertEquals(List.of("disconnect_failed"), diagnostics);
+  }
+
+  @Test
   void staleAttemptsAreIgnored() {
     transport.attempt(null, null, -1L);
 
