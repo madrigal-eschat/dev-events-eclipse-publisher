@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feature
+      id="com.github.madrigaleschat.devevents.eclipse.feature"
+      label="dev-events Publisher"
+      version="0.1.0.qualifier"
+      provider-name="madrigal-eschat"
+      license-feature="">
+
+   <description url="https://github.com/madrigal-eschat/dev-events-eclipse-publisher">
+      Publishes Eclipse IDE activity (builds, launches, tests, saves, editor focus,
+      breakpoints, Git commits and branch changes, keypress counts) as dev-events
+      CloudEvents over MQTT. Every event is off until enabled in
+      Window &gt; Preferences &gt; Dev Events.
+   </description>
+
+   <copyright>
+      Copyright (c) 2026 madrigal-eschat.
+   </copyright>
+
+   <license url="https://opensource.org/licenses/MIT">
+      MIT License. See the LICENSE file in the source repository.
+   </license>
+
+   <requires>
+      <import plugin="org.eclipse.core.runtime"/>
+      <import plugin="org.eclipse.core.resources"/>
+      <import plugin="org.eclipse.core.commands"/>
+      <import plugin="org.eclipse.ui"/>
+      <import plugin="org.eclipse.debug.core"/>
+      <import plugin="org.eclipse.equinox.security"/>
+   </requires>
+
+   <plugin
+         id="com.github.madrigaleschat.devevents.eclipse"
+         version="0.0.0"/>
+
+   <plugin
+         id="org.eclipse.paho.client.mqttv3"
+         version="0.0.0"/>
+
+</feature>

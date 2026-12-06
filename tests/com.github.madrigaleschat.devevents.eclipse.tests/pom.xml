@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>com.github.madrigaleschat.devevents</groupId>
+    <artifactId>eclipse-publisher-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <relativePath>../../pom.xml</relativePath>
+  </parent>
+  <artifactId>com.github.madrigaleschat.devevents.eclipse.tests</artifactId>
+  <packaging>eclipse-test-plugin</packaging>
+
+  <properties>
+    <!-- Headless by default. CI sets ui.tests=true and runs under xvfb. -->
+    <ui.tests>false</ui.tests>
+    <test.excludedGroups>ui</test.excludedGroups>
+  </properties>
+
+  <profiles>
+    <profile>
+      <id>ui-tests</id>
+      <activation>
+        <property>
+          <name>ui.tests</name>
+          <value>true</value>
+        </property>
+      </activation>
+      <properties>
+        <test.excludedGroups></test.excludedGroups>
+      </properties>
+    </profile>
+  </profiles>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>prepare-agent</id>
+            <goals>
+              <goal>prepare-agent</goal>
+            </goals>
+            <configuration>
+              <propertyName>tycho.testArgLine</propertyName>
+              <includes>
+                <include>com.github.madrigaleschat.devevents.eclipse.*</include>
+              </includes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.eclipse.tycho</groupId>
+        <artifactId>tycho-surefire-plugin</artifactId>
+        <configuration>
+          <useUIHarness>${ui.tests}</useUIHarness>
+          <useUIThread>false</useUIThread>
+          <excludedGroups>${test.excludedGroups}</excludedGroups>
+          <trimStackTrace>false</trimStackTrace>
+          <systemProperties>
+            <mqtt.integration.url>${mqtt.integration.url}</mqtt.integration.url>
+          </systemProperties>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>
