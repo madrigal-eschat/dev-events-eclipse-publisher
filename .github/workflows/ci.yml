@@ -47,7 +47,7 @@ jobs:
           --diff-range-notation=...
 
       - name: Upload p2 update site
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: p2-update-site
           path: releng/com.github.madrigaleschat.devevents.eclipse.site/target/*.zip
